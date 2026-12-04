@@ -10,6 +10,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        cleanupOutdatedCaches: true,
+      },
       includeAssets: ['favicon.png', 'apple-touch-icon.png', 'pwa-maskable-192x192.png', 'pwa-maskable-512x512.png'],
       manifest: {
         name: 'Buy milk',

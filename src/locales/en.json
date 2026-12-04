@@ -28,7 +28,7 @@
     "tomorrowDinner": "Tomorrow's dinner",
     "todayLunch": "Today's lunch",
     "nextMeal": "Next meal",
-    "noMealsPlannedPrompt": "Hey, no planned meals found, time to plan the menu!",
+    "noMealsPlannedPrompt": "No meals planned, plan now?",
     "openMealPlan": "Open meal planner",
     "today": "today",
     "tomorrow": "tomorrow",
@@ -37,7 +37,7 @@
     "itemAdded": "Item added to shopping list"
   },
   "app": {
-    "title": "FoodHero",
+    "title": "Buy milk",
     "searchPlaceholder": "Search groceries...",
     "settings": "Settings",
     "toggleTheme": "Toggle theme",
@@ -484,7 +484,7 @@
   },
   "activity": {
     "title": "Activity Log",
-    "subtitle": "Recent updates and improvements to FoodHero",
+    "subtitle": "Recent updates and improvements to Buy milk",
     "show": "Show",
     "filesChanged": "{{count}} file changed",
     "filesChanged_plural": "{{count}} files changed",
@@ -494,7 +494,7 @@
     "justNow": "Just now"
   },
   "landing": {
-    "welcome": "Welcome to FoodHero",
+    "welcome": "Welcome to Buy milk",
     "subtitle": "Smart meal planning & grocery lists",
     "signIn": "Sign in with Google"
   },
@@ -799,7 +799,7 @@
     "performanceLabel": "Performance",
     "performanceInfoLabel": "What does the performance index mean?",
     "performanceInfoTitle": "Performance Index",
-    "performanceInfoDescription": "The performance index is a calculated rating from 1.0 to 10.0 that reflects the model's overall capability for recipe generation in FoodHero.",
+    "performanceInfoDescription": "The performance index is a calculated rating from 1.0 to 10.0 that reflects the model's overall capability for recipe generation in Buy milk.",
     "performanceInfoFactorsTitle": "Based on",
     "performanceInfoFactorVersion": "Model version — newer generations score higher",
     "performanceInfoFactorTier": "Model tier — Flash for speed, Pro for deeper reasoning",

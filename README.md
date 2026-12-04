@@ -1,6 +1,6 @@
-# FoodHero 🍲
+# Buy milk 🛒
 
-FoodHero är en modern och intuitiv app för måltidsplanering och inköpslistor, designad för att göra matlagning, recepthantering och inköp effektivt, organiserat och datadrivet. Appen kombinerar realtidsynkronisering med intelligent automatisering för att förenkla dina måltider från recept till bord.
+Buy milk är en modern och intuitiv app för måltidsplanering och inköpslistor, designad för att göra matlagning, recepthantering och inköp effektivt, organiserat och datadrivet. Appen kombinerar realtidsynkronisering med intelligent automatisering för att förenkla dina måltider från recept till bord.
 
 ## 🚀 Huvudfunktioner
 
@@ -12,7 +12,7 @@ FoodHero är en modern och intuitiv app för måltidsplanering och inköpslistor
 - **AI-hjälp inne i receptvyn**: Ställ kontextmedvetna frågor om ingredienser, ersättare, tillagning och portioner utan att ändra receptet.
 - **AI-modellväljare med prestandaindex**: Välj och anpassa Gemini-modell i inställningarna. Modellerna rangordnas med bäst prestanda överst, har tydliga beskrivningar av sina styrkor och ett beräknat prestandaindex (1.0–10.0) med förklarande modal.
 - **Intelligenta modellförslag & automatisk fallback**: Om vald modell är överbelastad, inte svarar eller inte kan leverera resultat föreslås automatiskt en lämplig alternativ modell med snabbvalsknapp direkt i felvyn samt automatisk fallback vid nätverks- och kapacitetsfel.
-- **Receptanalysator**: Klistra in recepttext eller webbadresser, så extraherar FoodHero automatiskt ingredienser direkt till din inköpslista.
+- **Receptanalysator**: Klistra in recepttext eller webbadresser, så extraherar Buy milk automatiskt ingredienser direkt till din inköpslista.
 - **Ingredienssökning**: Sök recept baserat på ingredienser du redan har hemma för att minska matsvinnet.
 - **Kalenderexport**: Exportera planerade måltider direkt till din iCal/Google Calendar.
 

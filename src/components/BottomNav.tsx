@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingCart, CalendarDays, ChefHat, MoreHorizontal, X, SquareCheck, Settings, Activity, BarChart3, History, Search, LayoutGrid } from 'lucide-react';
+import { ShoppingCart, CalendarDays, ChefHat, MoreHorizontal, X, SquareCheck, Settings, Activity, BarChart3, History, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
 
@@ -161,13 +161,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onMoreOpen, onNavigate, st
     const location = useLocation();
 
     const primaryTabs = [
-        {
-            path: '/',
-            icon: LayoutGrid,
-            label: t('nav.home', 'Hem'),
-            exact: true,
-            testId: 'nav-home',
-        },
         {
             path: '/shopping',
             icon: ShoppingCart,

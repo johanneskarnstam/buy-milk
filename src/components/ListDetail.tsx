@@ -62,7 +62,7 @@ export const ListDetail: React.FC = React.memo(function ListDetail() {
 
     React.useEffect(() => {
         if (list) {
-            document.title = `FoodHero - ${list.name}`;
+            document.title = `Buy milk - ${list.name}`;
             setEditedTitle(list.name);
             updateListAccess(list.id);
         }

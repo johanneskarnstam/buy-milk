@@ -202,3 +202,110 @@ describe('GroceryListView Voice Input', () => {
         expect(screen.getByPlaceholderText('lists.addItemPlaceholder')).toBeInTheDocument();
     });
 });
+
+describe('GroceryListView Meal Banner', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        vi.mocked(useVoiceInput).mockReturnValue({
+            isListening: false,
+            transcript: '',
+            startListening: vi.fn(),
+            stopListening: vi.fn(),
+            resetTranscript: vi.fn(),
+            hasSupport: false,
+        });
+        vi.mocked(useToast).mockReturnValue({
+            showToast: vi.fn(),
+        } as unknown as ReturnType<typeof useToast>);
+    });
+
+    it('renders concise prompt when no meals are planned and navigates to /mealplan on click', () => {
+        vi.mocked(useApp).mockReturnValue({
+            lists: [{ id: '1', items: [], settings: {}, isPending: false }],
+            defaultListId: '1',
+            updateListItems: vi.fn(),
+            updateListAccess: vi.fn(),
+            loading: false,
+            itemHistory: [],
+            addToHistory: vi.fn(),
+            categories: [],
+            addCategory: vi.fn(),
+            mealPlans: [],
+            meals: [],
+        } as unknown as ReturnType<typeof useApp>);
+
+        render(<MemoryRouter><GroceryListView /></MemoryRouter>);
+
+        const promptButton = screen.getByRole('button', { name: 'Ingen mat planerad, planera nu?' });
+        expect(promptButton).toBeInTheDocument();
+
+        fireEvent.click(promptButton);
+        expect(mockNavigate).toHaveBeenCalledWith('/mealplan');
+
+        mockNavigate.mockClear();
+        fireEvent.click(screen.getByRole('button', { name: 'Matsedel' }));
+        expect(mockNavigate).toHaveBeenCalledWith('/mealplan');
+    });
+
+    it('renders planned meal and opens meal detail modal when clicked', () => {
+        const now = new Date();
+        const isAfterEveningCutoff = now.getHours() > 19 || (now.getHours() === 19 && now.getMinutes() >= 30);
+        const targetDate = new Date(now);
+        if (isAfterEveningCutoff) {
+            targetDate.setDate(targetDate.getDate() + 1);
+        }
+        const pad = (n: number) => n.toString().padStart(2, '0');
+        const dateStr = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())}`;
+
+        // Compute ISO week for targetDate
+        const d = new Date(Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        const weekNumber = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+        const year = d.getUTCFullYear();
+
+        vi.mocked(useApp).mockReturnValue({
+            lists: [{ id: '1', items: [], settings: {}, isPending: false }],
+            defaultListId: '1',
+            updateListItems: vi.fn(),
+            updateListAccess: vi.fn(),
+            loading: false,
+            itemHistory: [],
+            addToHistory: vi.fn(),
+            categories: [],
+            addCategory: vi.fn(),
+            meals: [{ id: 'meal-1', name: 'Lasagne al Forno', createdAt: '2026-01-01T00:00:00.000Z' }],
+            mealPlans: [
+                {
+                    id: 'plan-1',
+                    weekNumber,
+                    year,
+                    days: [
+                        {
+                            date: dateStr,
+                            meals: [
+                                {
+                                    type: 'dinner',
+                                    plannedMeal: {
+                                        id: 'meal-1',
+                                        customTitle: 'Lasagne al Forno',
+                                    },
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        } as unknown as ReturnType<typeof useApp>);
+
+        render(<MemoryRouter><GroceryListView /></MemoryRouter>);
+
+        const mealButton = screen.getByRole('button', { name: 'Lasagne al Forno' });
+        expect(mealButton).toBeInTheDocument();
+
+        fireEvent.click(mealButton);
+        expect(mockNavigate).not.toHaveBeenCalled();
+        expect(screen.getByRole('heading', { name: 'Lasagne al Forno' })).toBeInTheDocument();
+    });
+});

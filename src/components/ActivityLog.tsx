@@ -25,7 +25,7 @@ export const ActivityLog: React.FC = () => {
                             {t('activity.title', 'Activity Log')}
                         </h2>
                         <p className="text-gray-500 dark:text-gray-400 font-medium">
-                            {t('activity.subtitle', 'Recent updates and improvements to FoodHero')}
+                            {t('activity.subtitle', 'Recent updates and improvements to Buy milk')}
                         </p>
                     </div>
                 </div>

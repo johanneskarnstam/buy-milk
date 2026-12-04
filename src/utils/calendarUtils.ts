@@ -4,7 +4,7 @@ export const exportMealPlanToICS = (days: { date: Date; lunch: string; dinner: s
     const icsContent = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//FoodHero//MealPlan//SV',
+        'PRODID:-//Buy milk//MealPlan//SV',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH'
     ];
@@ -46,7 +46,7 @@ function generateCorrectICS(days: { date: Date; lunch: string; dinner: string }[
     const icsContent = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//FoodHero//MealPlan//SV',
+        'PRODID:-//Buy milk//MealPlan//SV',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH'
     ];

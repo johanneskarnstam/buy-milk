@@ -28,7 +28,7 @@
     "tomorrowDinner": "Morgondagens middag",
     "todayLunch": "Dagens lunch",
     "nextMeal": "Nästa måltid",
-    "noMealsPlannedPrompt": "Hey, hittar inga planerade måltider, dags att planera matsedeln!",
+    "noMealsPlannedPrompt": "Ingen mat planerad, planera nu?",
     "openMealPlan": "Öppna matsedeln",
     "today": "idag",
     "tomorrow": "imorgon",
@@ -37,7 +37,7 @@
     "itemAdded": "Varan lades till i inköpslistan"
   },
   "app": {
-    "title": "FoodHero",
+    "title": "Buy milk",
     "searchPlaceholder": "Sök matvaror",
     "settings": "Inställningar",
     "toggleTheme": "Växla tema",
@@ -485,7 +485,7 @@
   },
   "activity": {
     "title": "Aktivitetslogg",
-    "subtitle": "Senaste uppdateringar och ändringar i FoodHero",
+    "subtitle": "Senaste uppdateringar och ändringar i Buy milk",
     "show": "Visa",
     "filesChanged": "{{count}} fil ändrad",
     "filesChanged_plural": "{{count}} filer ändrade",
@@ -495,7 +495,7 @@
     "justNow": "Just nu"
   },
   "landing": {
-    "welcome": "Välkommen till FoodHero",
+    "welcome": "Välkommen till Buy milk",
     "subtitle": "Smart måltidsplanering & inköpslista",
     "signIn": "Logga in med Google"
   },
@@ -800,7 +800,7 @@
     "performanceLabel": "Prestanda",
     "performanceInfoLabel": "Vad betyder prestandaindex?",
     "performanceInfoTitle": "Prestandaindex",
-    "performanceInfoDescription": "Prestandaindex är ett beräknat betyg från 1.0 till 10.0 som speglar modellens övergripande kapacitet för receptgenerering i FoodHero.",
+    "performanceInfoDescription": "Prestandaindex är ett beräknat betyg från 1.0 till 10.0 som speglar modellens övergripande kapacitet för receptgenerering i Buy milk.",
     "performanceInfoFactorsTitle": "Beräknas utifrån",
     "performanceInfoFactorVersion": "Modellversion — nyare generationer ger högre poäng",
     "performanceInfoFactorTier": "Modellnivå — Flash för snabbhet, Pro för djupare resonemang",

@@ -40,14 +40,14 @@ describe('BottomNav Component', () => {
         expect(onMoreOpen).toHaveBeenCalled();
     });
 
-    it('should render all 5 navigation tabs', () => {
+    it('should render all 4 navigation tabs without home tab', () => {
         render(
             <MemoryRouter>
                 <BottomNav onMoreOpen={vi.fn()} onNavigate={vi.fn()} />
             </MemoryRouter>
         );
 
-        expect(screen.getByTestId('nav-home')).toBeDefined();
+        expect(screen.queryByTestId('nav-home')).toBeNull();
         expect(screen.getByTestId('nav-shopping')).toBeDefined();
         expect(screen.getByTestId('nav-mealplan')).toBeDefined();
         expect(screen.getByTestId('nav-meals')).toBeDefined();

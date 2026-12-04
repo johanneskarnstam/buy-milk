@@ -3,12 +3,12 @@ import { useNavigate, useOutletContext } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
-import type { Item, List, Meal, PlannedMeal } from '../types';
+import type { Item, List, Meal } from '../types';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { restrictToParentElement } from '@dnd-kit/modifiers';
 import { SortableItem } from './SortableItem';
-import { Plus, RotateCcw, ChevronDown, CloudUpload, Mic, Trash2, Utensils, Braces, ArrowRight } from 'lucide-react';
+import { Plus, RotateCcw, ChevronDown, CloudUpload, Mic, Trash2, UtensilsCrossed, Braces, ArrowRight } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { Confetti } from './Confetti';
 import { convertToItems } from '../utils/importUtils';
@@ -33,9 +33,9 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
     const { isMoreOpen = false } = useOutletContext<OutletContext>();
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { meals, lists, defaultListId, updateListItems, deleteItem, updateListAccess, loading, itemHistory, addToHistory, updateMeal, deleteMeal } = useApp();
+    const { meals, lists, defaultListId, updateListItems, addItemsToList, deleteItem, updateListAccess, loading, itemHistory, addToHistory, updateMeal, deleteMeal } = useApp();
     const { showToast } = useToast();
-    const { getPlanForDate } = useMealPlan();
+    const { getPlanForDate, mealPlans, handleMealChange } = useMealPlan();
     const { isListening, transcript, startListening, stopListening, hasSupport } = useVoiceInput();
     const { enrichMeal, isLoading: isAiEnriching } = useAiRecipe();
     const [viewingMeal, setViewingMeal] = useState<Meal | null>(null);
@@ -54,7 +54,7 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
 
     React.useEffect(() => {
         if (list) {
-            document.title = `FoodHero - ${t('lists.groceryTitle')}`;
+            document.title = `Buy milk - ${t('lists.groceryTitle')}`;
             updateListAccess(list.id);
         }
     }, [list?.id, t, updateListAccess]);
@@ -120,52 +120,106 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
     }, [newItemText, itemHistory]);
 
     // Next Meal Banner Logic
-    const { nextMeals, nextMealLabel } = React.useMemo(() => {
+    const nextMealInfo = React.useMemo(() => {
         const now = new Date();
         const hour = now.getHours();
         const minute = now.getMinutes();
         const isAfterEveningCutoff = hour > 19 || (hour === 19 && minute >= 30);
-        
+
         const targetDate = new Date(now);
-        let label = t('meals.nextMeal', 'Nästa måltid');
+        let isTomorrow = false;
 
         if (isAfterEveningCutoff) {
             targetDate.setDate(targetDate.getDate() + 1);
-            label = t('meals.tomorrow', 'Imorgon');
+            isTomorrow = true;
         }
 
-        const plan = getPlanForDate(targetDate);
-        if (!plan) return { nextMeals: [], nextMealLabel: label };
+        const getMealForDay = (d: Date) => {
+            const plan = getPlanForDate(d);
+            if (!plan) return null;
+            const dateStr = formatDate(d);
+            const day = plan.days.find((dayPlan) => dayPlan.date === dateStr);
+            if (!day || !day.meals || day.meals.length === 0) return null;
 
-        const dateStr = formatDate(targetDate);
-        const day = plan.days.find(d => d.date === dateStr);
-        if (!day) return { nextMeals: [], nextMealLabel: label };
+            const dinner = day.meals.find((m) => m.type === 'dinner');
+            if (dinner && dinner.plannedMeal?.customTitle?.trim()) {
+                return { meal: dinner, mealType: 'dinner' as const };
+            }
+            const lunch = day.meals.find((m) => m.type === 'lunch');
+            if (lunch && lunch.plannedMeal?.customTitle?.trim()) {
+                return { meal: lunch, mealType: 'lunch' as const };
+            }
+            const anyMeal = day.meals.find((m) => m.plannedMeal?.customTitle?.trim());
+            if (anyMeal) {
+                return { meal: anyMeal, mealType: anyMeal.type };
+            }
+            return null;
+        };
 
-        let meals: { type: string; title: string; meal: PlannedMeal }[] = [];
-        if (isAfterEveningCutoff) {
-            // Show all meals for tomorrow
-            meals = day.meals.map(m => ({
-                type: m.type,
-                title: m.plannedMeal.customTitle || '',
-                meal: m.plannedMeal
-            })).filter(m => m.title);
-        } else if (hour < 14) {
-            // Show all meals for today
-            meals = day.meals.map(m => ({
-                type: m.type,
-                title: m.plannedMeal.customTitle || '',
-                meal: m.plannedMeal
-            })).filter(m => m.title);
-        } else {
-            // Show only dinner for today
-            const dinner = day.meals.find(m => m.type === 'dinner');
-            if (dinner && dinner.plannedMeal.customTitle) {
-                meals = [{ type: 'dinner', title: dinner.plannedMeal.customTitle, meal: dinner.plannedMeal }];
+        const findMealByIdOrTitle = (id: string | undefined, title: string): Meal | null => {
+            const availableMeals = meals ?? [];
+            if (id) {
+                const byId = availableMeals.find((meal) => meal.id === id);
+                if (byId) return byId;
+            }
+            if (!title) return null;
+            return availableMeals.find((meal) => meal.name.toLowerCase() === title.toLowerCase()) || null;
+        };
+
+        const primaryMatch = getMealForDay(targetDate);
+        if (primaryMatch) {
+            const title = primaryMatch.meal.plannedMeal.customTitle || '';
+            return {
+                hasMeal: true,
+                title,
+                label: isTomorrow ? t('dashboard.tomorrowDinner', 'Morgondagens middag') : t('dashboard.todayDinner', 'Dagens middag'),
+                targetDate,
+                mealId: primaryMatch.meal.plannedMeal.id,
+                meal: findMealByIdOrTitle(primaryMatch.meal.plannedMeal.id, title),
+                mealType: primaryMatch.mealType,
+            };
+        }
+
+        if (!isTomorrow) {
+            const tomorrow = new Date(targetDate);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowMatch = getMealForDay(tomorrow);
+            if (tomorrowMatch) {
+                const title = tomorrowMatch.meal.plannedMeal.customTitle || '';
+                return {
+                    hasMeal: true,
+                    title,
+                    label: t('dashboard.tomorrowDinner', 'Morgondagens middag'),
+                    targetDate: tomorrow,
+                    mealId: tomorrowMatch.meal.plannedMeal.id,
+                    meal: findMealByIdOrTitle(tomorrowMatch.meal.plannedMeal.id, title),
+                    mealType: tomorrowMatch.mealType,
+                };
             }
         }
-        
-        return { nextMeals: meals, nextMealLabel: label };
-    }, [getPlanForDate, t]);
+
+        for (let offset = 2; offset <= 6; offset++) {
+            const upcoming = new Date(now);
+            upcoming.setDate(now.getDate() + offset);
+            const match = getMealForDay(upcoming);
+            if (match) {
+                const dayName = upcoming.toLocaleDateString(undefined, { weekday: 'long' });
+                const capitalizedDay = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+                const title = match.meal.plannedMeal.customTitle || '';
+                return {
+                    hasMeal: true,
+                    title,
+                    label: `${capitalizedDay} - ${t('dashboard.nextMeal', 'Nästa måltid')}`,
+                    targetDate: upcoming,
+                    mealId: match.meal.plannedMeal.id,
+                    meal: findMealByIdOrTitle(match.meal.plannedMeal.id, title),
+                    mealType: match.mealType,
+                };
+            }
+        }
+
+        return { hasMeal: false, title: '', label: '', targetDate, mealId: null, meal: null, mealType: null };
+    }, [getPlanForDate, mealPlans, meals, t]);
 
     if (loading && !list) {
         return <div className="flex justify-center items-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div></div>;
@@ -362,47 +416,51 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
                 existingItemTexts={list?.items.map(i => i.text.toLowerCase()) || []}
             />
             {showConfetti && <Confetti trigger={true} />}
-            {nextMeals.length > 0 && (
-                <div className="mb-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-lg animate-in fade-in slide-in-from-top-2 duration-300 overflow-hidden">
-                    <div className="p-2 flex items-start gap-2">
-                        <div className="p-1.5 bg-blue-100 dark:bg-blue-800 text-blue-600 dark:text-blue-300 rounded-lg flex-shrink-0">
-                            <Utensils size={16} />
-                        </div>
-                        <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                            <div className="flex justify-between items-start">
-                                <span className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
-                                    {nextMealLabel}
-                                </span>
+            <section className="mb-3 flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 dark:border-blue-900/50 dark:bg-blue-950/30">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <UtensilsCrossed size={18} className="shrink-0 text-blue-600 dark:text-blue-400" />
+                    <div className="min-w-0 flex-1">
+                        {nextMealInfo.hasMeal ? (
+                            <>
+                                <p className="text-xs font-medium text-blue-700 dark:text-blue-300">
+                                    {nextMealInfo.label}
+                                </p>
                                 <button
-                                    onClick={() => navigate('/mealplan')}
-                                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors flex items-center gap-0.5"
+                                    type="button"
+                                    onClick={() => {
+                                        setViewingMeal(
+                                            nextMealInfo.meal ?? {
+                                                id: nextMealInfo.mealId || uuidv4(),
+                                                name: nextMealInfo.title || t('meals.unknownMeal', 'Okänd måltid'),
+                                                createdAt: new Date().toISOString(),
+                                            }
+                                        );
+                                    }}
+                                    className="block max-w-full truncate text-left text-base font-semibold text-blue-900 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-blue-100 dark:focus:ring-blue-300"
                                 >
-                                    {t('nav.viewMealPlan', 'Visa matsedeln')}
-                                    <ArrowRight size={12} />
+                                    {nextMealInfo.title}
                                 </button>
-                            </div>
-                            <div className="flex flex-wrap gap-x-2 gap-y-0.5">
-                                {nextMeals.map((meal, idx) => (
-                                    <div
-                                        key={idx}
-                                        onClick={() => {
-                                            const fullMeal = meals.find(m =>
-                                                m.id === meal.meal.id ||
-                                                m.name.toLowerCase() === meal.title.toLowerCase()
-                                            );
-                                            if (fullMeal) setViewingMeal(fullMeal);
-                                        }}
-                                        className="text-xs font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                                    >
-                                        <span className="opacity-60 capitalize">{meal.type === 'dinner' ? t('meals.dinner', 'Middag') : meal.type === 'lunch' ? t('meals.lunch', 'Lunch') : t('meals.snack', 'Mellanmål')}: </span>
-                                        <span className="underline underline-offset-2 decoration-blue-300 dark:decoration-blue-700">{meal.title}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                            </>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => navigate('/mealplan')}
+                                className="block max-w-full truncate text-left text-sm font-semibold text-blue-900 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-blue-100 dark:focus:ring-blue-300"
+                            >
+                                {t('dashboard.noMealsPlannedPrompt', 'Ingen mat planerad, planera nu?')}
+                            </button>
+                        )}
                     </div>
                 </div>
-            )}
+                <button
+                    type="button"
+                    onClick={() => navigate('/mealplan')}
+                    aria-label={t('nav.mealplan', 'Matsedel')}
+                    className="flex size-9 shrink-0 items-center justify-center rounded-lg text-blue-700 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-blue-300 dark:hover:bg-blue-900/40 dark:focus:ring-blue-300"
+                >
+                    <ArrowRight size={18} />
+                </button>
+            </section>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div className="flex items-center justify-between gap-2 flex-1 min-w-0">
                     <div className="flex items-center gap-2 group min-w-0 flex-1 relative">
@@ -436,6 +494,7 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
             <MealDetailModal 
                 isOpen={!!viewingMeal}
                 onClose={() => setViewingMeal(null)}
+                mealPlans={mealPlans}
                 onTagClick={(tag) => {
                     setViewingMeal(null);
                     navigate(`/meals?tag=${encodeURIComponent(tag)}`);
@@ -444,7 +503,23 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
                     setViewingMeal(null);
                     setEditingMeal(meal);
                 }}
-                onPlanMeal={() => {}}
+                onPlanMeal={(meal) => {
+                    if (nextMealInfo.targetDate && nextMealInfo.mealType) {
+                        handleMealChange(nextMealInfo.targetDate, nextMealInfo.mealType, meal.name);
+                    }
+                }}
+                onAddToShoppingList={(meal) => {
+                    if (!defaultListId || !addItemsToList) return;
+                    if (meal.ingredients && meal.ingredients.length > 0) {
+                        const newItems: Item[] = meal.ingredients.map(ing => ({
+                            id: uuidv4(),
+                            text: ing.text,
+                            completed: false,
+                        }));
+                        addItemsToList(defaultListId, newItems);
+                        showToast(t('meals.addedToShoppingList', 'Ingredienser lades till i inköpslistan'), 'success');
+                    }
+                }}
                 onRandomMeal={() => {}}
                 onDelete={handleDeleteMeal}
                 meal={viewingMeal}

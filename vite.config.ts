@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png', 'pwa-maskable-192x192.png', 'pwa-maskable-512x512.png'],
       manifest: {
-        name: 'FoodHero - Måltidsplanering & Inköp',
-        short_name: 'FoodHero',
+        name: 'Buy milk',
+        short_name: 'Buy milk',
         description: 'Smart måltidsplanering, recept och inköpslista',
         theme_color: '#ffffff',
         background_color: '#ffffff',

@@ -2,8 +2,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { Commit } from '../types';
 import commitsJson from '../../public/commits.json';
 
-const STORAGE_KEY = 'foodhero:whats-new-last-seen';
-const LEGACY_STORAGE_KEY = 'buymilk:whats-new-last-seen';
+const STORAGE_KEY = 'buy-milk:whats-new-last-seen';
+const LEGACY_STORAGE_KEYS = [
+    'buymilk:whats-new-last-seen',
+    'foodhero:whats-new-last-seen',
+];
 
 export function useWhatsNew() {
     const [showModal, setShowModal] = useState(false);
@@ -14,10 +17,13 @@ export function useWhatsNew() {
         
         // Bakåtkompatibel migrering från tidigare BuyMilk-nyckel
         if (!lastSeenHash) {
-            const legacyHash = localStorage.getItem(LEGACY_STORAGE_KEY);
-            if (legacyHash) {
-                lastSeenHash = legacyHash;
-                localStorage.setItem(STORAGE_KEY, legacyHash);
+            for (const legacyKey of LEGACY_STORAGE_KEYS) {
+                const legacyHash = localStorage.getItem(legacyKey);
+                if (legacyHash) {
+                    lastSeenHash = legacyHash;
+                    localStorage.setItem(STORAGE_KEY, legacyHash);
+                    break;
+                }
             }
         }
 

@@ -24,7 +24,7 @@ describe('useAiModelSetting', () => {
         });
 
         expect(result.current.selectedModelId).toBe('gemini-3.8-flash');
-        expect(localStorage.getItem('foodhero_ai_model')).toBe('gemini-3.8-flash');
+        expect(localStorage.getItem('buy-milk_ai_model')).toBe('gemini-3.8-flash');
     });
 
     it('refreshModels anropar fetchAvailableGeminiModels med forceRefresh=true', async () => {

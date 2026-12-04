@@ -10,13 +10,13 @@ const outputPath = path.join(__dirname, '../src/commits.json');
 const publicPath = path.join(__dirname, '../public/commits.json');
 
 async function fetchCommitsFromGitHub() {
-    const repo = process.env.GITHUB_REPOSITORY || 'Jojjeboy/foodhero';
+    const repo = process.env.GITHUB_REPOSITORY || 'johanneskarnstam/buy-milk';
     const token = process.env.GITHUB_TOKEN || '';
     
     const url = `https://api.github.com/repos/${repo}/commits?per_page=20`;
     const headers = {
         'Accept': 'application/vnd.github+json',
-        'User-Agent': 'FoodHero-Commit-Generator',
+        'User-Agent': 'Buy-milk-Commit-Generator',
         ...(token && { 'Authorization': `Bearer ${token}` }),
     };
     

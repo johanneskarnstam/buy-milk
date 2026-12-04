@@ -114,8 +114,8 @@ export function toUserFriendlyError(error: unknown, suggestedModel?: AIModelOpti
     return message;
 }
 
-export const AI_MODEL_STORAGE_KEY = 'foodhero_ai_model';
-export const AI_MODELS_CACHE_KEY = 'foodhero_gemini_models_cache';
+export const AI_MODEL_STORAGE_KEY = 'buy-milk_ai_model';
+export const AI_MODELS_CACHE_KEY = 'buy-milk_gemini_models_cache';
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 timmar
 
 export const FALLBACK_MODEL = 'gemini-2.5-flash';
@@ -145,6 +145,11 @@ export function getActiveModelId(): string {
             const stored = window.localStorage.getItem(AI_MODEL_STORAGE_KEY);
             if (stored && stored.trim()) {
                 return stored.trim();
+            }
+            const legacyStored = window.localStorage.getItem('foodhero_ai_model');
+            if (legacyStored && legacyStored.trim()) {
+                window.localStorage.setItem(AI_MODEL_STORAGE_KEY, legacyStored.trim());
+                return legacyStored.trim();
             }
         }
     } catch {

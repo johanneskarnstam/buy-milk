@@ -402,4 +402,31 @@ describe('GroceryListView Settings & Clean Header', () => {
 
         expect(screen.getByText(/Completed Items \(1\)/i)).toBeInTheDocument();
     });
+
+    it('renders the add-item bar docked onto the bottom navigation instead of floating with a gradient gap', () => {
+        vi.mocked(useApp).mockReturnValue({
+            lists: [{ id: '1', items: [], settings: {}, isPending: false }],
+            defaultListId: '1',
+            updateListItems: vi.fn(),
+            updateListAccess: vi.fn(),
+            loading: false,
+            itemHistory: [],
+            addToHistory: vi.fn(),
+            categories: [],
+            addCategory: vi.fn(),
+            mealPlans: [],
+            meals: [],
+        } as unknown as ReturnType<typeof useApp>);
+
+        render(<MemoryRouter><GroceryListView /></MemoryRouter>);
+
+        const dockedBar = screen.getByTestId('docked-add-item-bar');
+        expect(dockedBar).toHaveClass('fixed');
+        expect(dockedBar).toHaveClass('border-t');
+        expect(dockedBar).toHaveClass('md:left-72');
+        expect(dockedBar).toHaveClass('right-0');
+        expect(dockedBar.className).not.toContain('bg-gradient-to-t');
+        expect(dockedBar.className).not.toContain('max-w-');
+        expect(screen.getByTestId('docked-add-item-content')).toHaveClass('w-full');
+    });
 });

@@ -205,6 +205,11 @@
     "syncingWithCount_plural": "Synkroniserar {{count}} ändringar...",
     "offlineMode": "Du är offline. Ändringar sparas lokalt och synkroniseras när du återansluter.",
     "unsyncedChanges": "{{count}} osynkade ändringar.",
+    "syncingCompact": "Synkar...",
+    "syncingCompactWithCount": "Synkar {{count}}",
+    "synced": "Synkat",
+    "offlineCompact": "Offline · sparar lokalt",
+    "offlineCompactWithCount": "Offline · {{count}} osynkade",
     "saving": "Sparar...",
     "savingShort": "...",
     "reset": "Återställ",
@@ -493,7 +498,8 @@
     "show": "Visa",
     "filesChanged": "{{count}} fil ändrad",
     "filesChanged_plural": "{{count}} filer ändrade",
-    "viewAllGitlab": "Visa alla commits på GitLab"
+    "viewAllGitlab": "Visa alla commits på GitLab",
+    "viewAllGithub": "Visa alla commits på GitHub"
   },
   "time": {
     "justNow": "Just nu"

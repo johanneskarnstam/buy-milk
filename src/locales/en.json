@@ -201,6 +201,11 @@
     "syncingWithCount_plural": "Syncing {{count}} changes...",
     "offlineMode": "You are offline. Changes will be saved locally and synced when you reconnect.",
     "unsyncedChanges": "{{count}} unsynced changes.",
+    "syncingCompact": "Syncing...",
+    "syncingCompactWithCount": "Syncing {{count}}",
+    "synced": "Synced",
+    "offlineCompact": "Offline · saving locally",
+    "offlineCompactWithCount": "Offline · {{count}} unsynced",
     "loading": "Loading...",
     "back": "Back",
     "select": "Select",
@@ -492,7 +497,8 @@
     "show": "Show",
     "filesChanged": "{{count}} file changed",
     "filesChanged_plural": "{{count}} files changed",
-    "viewAllGitlab": "View all commits on GitLab"
+    "viewAllGitlab": "View all commits on GitLab",
+    "viewAllGithub": "View all commits on GitHub"
   },
   "time": {
     "justNow": "Just now"

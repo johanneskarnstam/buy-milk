@@ -24,11 +24,16 @@ export const OfflineIndicator: React.FC = () => {
     if (!isOffline) return null;
 
     return (
-        <div className="bg-yellow-500 text-white px-4 py-2 text-center text-sm font-medium flex items-center justify-center gap-2 animate-in slide-in-from-top duration-300">
-            <WifiOff size={16} />
+        <div
+            className="fixed top-3 right-3 z-[100] flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white shadow-md animate-in fade-in slide-in-from-top-2 duration-200 md:top-4 md:right-4"
+            role="status"
+            aria-live="polite"
+        >
+            <WifiOff size={14} />
             <span>
-                {t('common.offlineMode', 'You are currently offline. Changes will be saved locally and synced when you reconnect.')}
-                {pendingChanges > 0 && ` ${t('common.unsyncedChanges', '{{count}} unsynced changes.', { count: pendingChanges })}`}
+                {pendingChanges > 0
+                    ? t('common.offlineCompactWithCount', 'Offline · {{count}} osynkade', { count: pendingChanges })
+                    : t('common.offlineCompact', 'Offline · sparar lokalt')}
             </span>
         </div>
     );

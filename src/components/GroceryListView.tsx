@@ -375,7 +375,7 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
     };
 
     return (
-        <div className="flex flex-col min-h-[calc(100vh-8rem)] relative pb-40 md:pb-32 z-0">
+        <div className="flex flex-col min-h-[calc(100vh-8rem)] relative pb-32 md:pb-24 z-0">
             {showConfetti && <Confetti trigger={true} />}
             <section
                 className={`mb-2.5 flex items-center border border-blue-100 bg-blue-50 dark:border-blue-900/50 dark:bg-blue-950/30 ${
@@ -621,25 +621,28 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
             })()}
 
 
-            {/* Floating Persistent Bottom Bar */}
+            {/* Docked Persistent Bottom Bar */}
             {document.body && !isMoreOpen && !isEditingItem && createPortal(
-                <div className="fixed bottom-[50px] left-0 right-0 md:left-72 bg-gradient-to-t from-white via-white/95 to-white/0 dark:from-gray-900 dark:via-gray-900/95 dark:to-gray-900/0 pt-10 pb-6 px-4 z-[99] transition-all duration-300 pointer-events-none">
-                    <div className="max-w-4xl mx-auto pointer-events-auto">
+                <div
+                    data-testid="docked-add-item-bar"
+                    className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] left-0 right-0 md:bottom-0 md:left-72 bg-white/85 dark:bg-gray-900/90 backdrop-blur-xl border-t border-gray-200/70 dark:border-gray-800/70 shadow-[0_-4px_24px_rgba(0,0,0,0.08)] px-3 py-2 md:px-6 md:py-3 z-[99] transition-all duration-300"
+                >
+                    <div data-testid="docked-add-item-content" className="w-full">
                             <div className="relative group">
-                                <form onSubmit={handleAddItem} className="flex gap-3 items-center bg-white dark:bg-gray-800 p-2 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100 dark:border-gray-700 focus-within:ring-2 focus-within:ring-blue-500/50 transition-all">
+                                <form onSubmit={handleAddItem} className="flex gap-2 items-center bg-gray-100/80 dark:bg-gray-800/90 px-2 py-1 rounded-xl border border-gray-200/60 dark:border-gray-700/60 focus-within:bg-white dark:focus-within:bg-gray-800 focus-within:ring-2 focus-within:ring-blue-500/40 transition-all">
                                     <div className="relative flex-1">
-                                        <Plus className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors pointer-events-none z-10" size={20} />
+                                        <Plus className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors pointer-events-none z-10" size={18} />
                                         <InlineAutocompleteInput
                                             value={newItemText}
                                             onChange={setNewItemText}
                                             onSubmit={() => handleAddItem()}
                                             suggestions={suggestions}
                                             placeholder={t('lists.addItemPlaceholder')}
-                                            className="w-full pl-10 pr-4 py-3 bg-transparent text-gray-900 dark:text-gray-100 placeholder-gray-400 outline-none font-medium"
-                                            inputPaddingClass="pl-10"
+                                            className="w-full pl-9 pr-3 py-2 bg-transparent text-sm sm:text-base text-gray-900 dark:text-gray-100 placeholder-gray-400 outline-none font-medium"
+                                            inputPaddingClass="pl-9"
                                         />
                                         {showSuggestions && suggestions.length > 0 && (
-                                            <div className="absolute bottom-full left-0 right-0 mb-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl z-50 overflow-hidden max-h-60 overflow-y-auto animate-in slide-in-from-bottom-2 duration-200">
+                                            <div className="absolute bottom-full left-0 right-0 mb-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl z-50 overflow-hidden max-h-60 overflow-y-auto animate-in slide-in-from-bottom-2 duration-200">
                                                 {suggestions.map((suggestion) => {
                                                     const normalize = (s: string) => s.trim().toLowerCase().normalize("NFC");
                                                     const existingItem = list?.items.find(i => normalize(i.text) === normalize(suggestion.text));
@@ -675,27 +678,27 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
                                             </div>
                                         )}
                                     </div>
-                                     <div className="flex gap-2">
+                                     <div className="flex gap-1.5">
                                          {hasSupport && (
                                              <button
                                                  type="button"
                                                  onClick={isListening ? stopListening : startListening}
-                                                 className={`p-3 rounded-xl transition-all active:scale-95 ${
+                                                 className={`p-2 rounded-lg transition-all active:scale-95 ${
                                                      isListening 
                                                      ? 'bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/25' 
-                                                     : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                                                     : 'bg-white/80 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-600'
                                                  }`}
                                                  title={isListening ? t('lists.stopListening', 'Stop Listening') : t('lists.startListening', 'Voice Input')}
                                              >
-                                                 <Mic size={22} strokeWidth={2.5} />
+                                                 <Mic size={19} strokeWidth={2.3} />
                                              </button>
                                          )}
                                          <button
                                              type="submit"
                                              disabled={!newItemText.trim()}
-                                             className="p-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-500/25 transition-all active:scale-95 disabled:opacity-50 disabled:grayscale"
+                                             className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-sm transition-all active:scale-95 disabled:opacity-50 disabled:grayscale"
                                          >
-                                             <Plus size={22} strokeWidth={2.5} />
+                                             <Plus size={19} strokeWidth={2.5} />
                                          </button>
                                      </div>
                                 </form>

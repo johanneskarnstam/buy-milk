@@ -11,7 +11,7 @@ vi.mock('../../public/commits.json', () => ({
   ]
 }));
 
-const STORAGE_KEY = 'foodhero:whats-new-last-seen';
+const STORAGE_KEY = 'buy-milk:whats-new-last-seen';
 const LEGACY_STORAGE_KEY = 'buymilk:whats-new-last-seen';
 
 describe('useWhatsNew', () => {

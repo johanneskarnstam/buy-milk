@@ -504,7 +504,7 @@ describe('Model selection och dynamisk hämtning', () => {
     });
 
     it('getActiveModelId returnerar modell från localStorage om den finns', async () => {
-        localStorage.setItem('foodhero_ai_model', 'gemini-test-custom');
+        localStorage.setItem('buy-milk_ai_model', 'gemini-test-custom');
         const { getActiveModelId } = await import('./aiService');
         expect(getActiveModelId()).toBe('gemini-test-custom');
     });
@@ -526,7 +526,7 @@ describe('Model selection och dynamisk hämtning', () => {
             timestamp: Date.now(),
             models: [{ id: 'gemini-cached', name: 'Cached Gemini', description: 'Test' }],
         };
-        localStorage.setItem('foodhero_gemini_models_cache', JSON.stringify(cachedPayload));
+        localStorage.setItem('buy-milk_gemini_models_cache', JSON.stringify(cachedPayload));
 
         const fetchSpy = vi.spyOn(globalThis, 'fetch');
         const { fetchAvailableGeminiModels } = await import('./aiService');

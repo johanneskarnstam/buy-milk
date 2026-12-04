@@ -4,7 +4,7 @@ export interface DetectedTimer {
     totalSeconds: number;
 }
 
-export const TIMER_SIGNAL_STORAGE_KEY = 'foodhero.timerSignal';
+export const TIMER_SIGNAL_STORAGE_KEY = 'buy-milk.timerSignal';
 export const TIMER_SIGNAL_OPTIONS = ['classic', 'bell', 'soft', 'digital', 'alarm', 'chime'] as const;
 export type TimerSignal = typeof TIMER_SIGNAL_OPTIONS[number];
 export const TIMER_ALERT_DURATION_MS = 20_000;

@@ -8,8 +8,12 @@ import sv from './locales/sv.json';
 if (typeof window !== 'undefined' && window.localStorage) {
     try {
         const oldLang = localStorage.getItem('buymilk_language');
-        if (oldLang && !localStorage.getItem('foodhero_language')) {
-            localStorage.setItem('foodhero_language', oldLang);
+        if (oldLang && !localStorage.getItem('buy-milk_language')) {
+            localStorage.setItem('buy-milk_language', oldLang);
+        }
+        const foodHeroLang = localStorage.getItem('foodhero_language');
+        if (foodHeroLang && !localStorage.getItem('buy-milk_language')) {
+            localStorage.setItem('buy-milk_language', foodHeroLang);
         }
     } catch {
         // Ignore storage access errors
@@ -27,7 +31,7 @@ i18n
         fallbackLng: 'sv',
         detection: {
             order: ['localStorage', 'querystring'],
-            lookupLocalStorage: 'foodhero_language',
+            lookupLocalStorage: 'buy-milk_language',
             caches: ['localStorage'],
         },
         interpolation: {

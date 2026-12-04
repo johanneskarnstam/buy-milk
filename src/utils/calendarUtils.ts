@@ -15,7 +15,7 @@ export const exportMealPlanToICS = (days: { date: Date; lunch: string; dinner: s
         if (lunch) {
             icsContent.push(
                 'BEGIN:VEVENT',
-                `UID:${`lunch-${dateStr}@foodhero.app`}`,
+                `UID:${`lunch-${dateStr}@buymilk.app`}`,
                 `DTSTAMP:${now}`,
                 `DTSTART;VALUE=DATE:${dateStr}`,
                 `DTEND;VALUE=DATE:${dateStr}`, // iCal DATE is exclusive for DTEND, but for all-day we usually just set start
@@ -27,7 +27,7 @@ export const exportMealPlanToICS = (days: { date: Date; lunch: string; dinner: s
         if (dinner) {
             icsContent.push(
                 'BEGIN:VEVENT',
-                `UID:${`dinner-${dateStr}@foodhero.app`}`,
+                `UID:${`dinner-${dateStr}@buymilk.app`}`,
                 `DTSTAMP:${now}`,
                 `DTSTART;VALUE=DATE:${dateStr}`,
                 `DTEND;VALUE=DATE:${dateStr}`,
@@ -63,7 +63,7 @@ function generateCorrectICS(days: { date: Date; lunch: string; dinner: string }[
         if (lunch) {
             icsContent.push(
                 'BEGIN:VEVENT',
-                `UID:${`lunch-${startStr}@foodhero.app`}`,
+                `UID:${`lunch-${startStr}@buymilk.app`}`,
                 `DTSTAMP:${now}`,
                 `DTSTART;VALUE=DATE:${startStr}`,
                 `DTEND;VALUE=DATE:${endStr}`,
@@ -75,7 +75,7 @@ function generateCorrectICS(days: { date: Date; lunch: string; dinner: string }[
         if (dinner) {
             icsContent.push(
                 'BEGIN:VEVENT',
-                `UID:${`dinner-${startStr}@foodhero.app`}`,
+                `UID:${`dinner-${startStr}@buymilk.app`}`,
                 `DTSTAMP:${now}`,
                 `DTSTART;VALUE=DATE:${startStr}`,
                 `DTEND;VALUE=DATE:${endStr}`,

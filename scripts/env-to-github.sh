@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # === KONFIGURATION ===
-GITHUB_REPO="johanneskarnstam/foodhero"
+GITHUB_REPO="johanneskarnstam/buy-milk"
 ENV_FILE="${1:-.env}"
 
 # 1. Kontrollera att .env-filen finns

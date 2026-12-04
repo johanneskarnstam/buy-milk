@@ -1,4 +1,4 @@
-name: FoodHero CI/CD
+name: Buy milk CI/CD
 
 on:
   push:

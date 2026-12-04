@@ -189,13 +189,22 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onMoreOpen, onNavigate, st
         if (onNavigate) onNavigate();
     };
 
+    const isShoppingRoute = location.pathname === '/' || location.pathname === '/shopping';
+
     return (
         <nav
             className="fixed bottom-0 left-0 right-0 z-30 md:hidden"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)', ...style }}
             aria-label={t('nav.mainNavigation', 'Huvudnavigation')}
         >
-            <div className="bg-white/80 dark:bg-gray-900/85 backdrop-blur-xl border-t border-gray-200/60 dark:border-gray-800/60 shadow-[0_-4px_24px_rgba(0,0,0,0.08)]">
+            <div
+                className={clsx(
+                    'backdrop-blur-xl border-t',
+                    isShoppingRoute
+                        ? 'bg-white/85 dark:bg-gray-900/90 border-gray-200/40 dark:border-gray-800/50'
+                        : 'bg-white/80 dark:bg-gray-900/85 border-gray-200/60 dark:border-gray-800/60 shadow-[0_-4px_24px_rgba(0,0,0,0.08)]'
+                )}
+            >
                 <div className="flex items-stretch h-14">
                     {primaryTabs.map((tab) => {
                         const isActive = location.pathname === tab.path ||

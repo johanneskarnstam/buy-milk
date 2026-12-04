@@ -1,4 +1,4 @@
-# Planerade implementationer – FoodHero
+# Planerade implementationer – Buy milk
 
 ## Cooking Mode
 

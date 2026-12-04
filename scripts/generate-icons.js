@@ -10,8 +10,9 @@ const publicDir = path.join(rootDir, 'public');
 
 // Sökordning för källfil om ingen anges som argument
 const DEFAULT_CANDIDATES = [
-    'public/FoodHero-icon.png',
-    'public/icon_foodhero.svg',
+    'public/BuyMilk-icon.png',
+    'public/icon-buymilk.svg',
+    'public/buy-milk-icon.png',
     'public/icon.svg',
     'public/icon.png',
 ];
@@ -45,7 +46,7 @@ async function resolveInputFile() {
         }
     }
 
-    console.error('❌ Ingen standardfil hittades i public/ (FoodHero-icon.png, icon_foodhero.svg etc.)');
+    console.error('❌ Ingen standardfil hittades i public/ (BuyMilk-icon.png, buy-milk-icon.png etc.)');
     console.error('Användning: npm run generate-icons -- <sökväg-till-bild-eller-svg>');
     process.exit(1);
 }

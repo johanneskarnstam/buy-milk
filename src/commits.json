@@ -1,5 +1,10 @@
 [
   {
+    "hash": "959a8d1c158c10500afa6a066038c46dd2e93a3d",
+    "date": "2026-09-26 13:07:30 +0200",
+    "message": "docs: update commit history in JSON files"
+  },
+  {
     "hash": "6004adc0950f475f9913b6af21310e75a80fc4a6",
     "date": "2026-09-26 12:55:57 +0200",
     "message": "feat: visa systemnotis när recepttimer är klar"
@@ -93,10 +98,5 @@
     "hash": "e7f2a8390b90b03d8342fed3646d2713988db1e6",
     "date": "2026-09-18 13:17:54 +0200",
     "message": "feat: ersätt tekniskt modell-id med beskrivning av modellens styrkor"
-  },
-  {
-    "hash": "20234b2bf403ee956328720d254055d9bc6b5a09",
-    "date": "2026-09-18 13:08:51 +0200",
-    "message": "feat: rangordna AI-modeller med bäst överst, filtrera bort bildmodeller och lägg till styrkebeskrivningar"
   }
 ]

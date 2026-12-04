@@ -8,11 +8,9 @@ import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { restrictToParentElement } from '@dnd-kit/modifiers';
 import { SortableItem } from './SortableItem';
-import { Plus, RotateCcw, ChevronDown, CloudUpload, Mic, Trash2, UtensilsCrossed, Braces, ArrowRight } from 'lucide-react';
+import { Plus, RotateCcw, ChevronDown, CloudUpload, Mic, Trash2, UtensilsCrossed, ArrowRight } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { Confetti } from './Confetti';
-import { convertToItems } from '../utils/importUtils';
-import { ImportItemsModal } from './ImportItemsModal';
 import { Modal } from './Modal';
 import { MealDetailModal } from './MealDetailModal';
 import { MealEditModal } from './MealEditModal';
@@ -45,7 +43,6 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
     const [showConfetti, setShowConfetti] = useState(false);
     const [suggestions, setSuggestions] = useState<(typeof itemHistory)>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
-    const [importModalOpen, setImportModalOpen] = useState(false);
     const [completedAccordionOpen, setCompletedAccordionOpen] = useState(false);
     const [clearCompletedModalOpen, setClearCompletedModalOpen] = useState(false);
     const [isEditingItem, setIsEditingItem] = useState(false);
@@ -377,44 +374,8 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
         }
     };
 
-    const handleImportItems = async (items: (string | { text: string; note?: string; checkIfExistAtHome?: boolean })[]) => {
-        if (!list) return;
-        
-        // Normalize items to ParsedImportItem format for the utility
-        const normalizedItems = items.map(entry => {
-            if (typeof entry === 'string') {
-                const trimmed = entry.trim();
-                const isCheck = trimmed.startsWith('?');
-                return { 
-                    text: isCheck ? trimmed.replace(/^\?+\s*/, '') : trimmed, 
-                    checkIfExistAtHome: isCheck ? true : undefined 
-                };
-            }
-            return entry;
-        });
-
-                      const newItems = convertToItems(normalizedItems);
-                      
-                      await updateListItems(list.id, [...newItems, ...list.items]);
-        
-        // Process history updates in parallel and don't block the modal closure
-        const historyPromises = items.map(entry => {
-            const raw = typeof entry === 'string' ? entry : entry.text;
-            const txt = raw.replace(/^\?+\s*/, '').trim();
-            return txt ? addToHistory(txt) : Promise.resolve();
-        });
-        
-        Promise.all(historyPromises).catch(err => console.error("Failed to update history:", err));
-    };
-
     return (
         <div className="flex flex-col min-h-[calc(100vh-8rem)] relative pb-40 md:pb-32 z-0">
-            <ImportItemsModal 
-                isOpen={importModalOpen} 
-                onClose={() => setImportModalOpen(false)} 
-                onImport={handleImportItems}
-                existingItemTexts={list?.items.map(i => i.text.toLowerCase()) || []}
-            />
             {showConfetti && <Confetti trigger={true} />}
             <section className="mb-3 flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 dark:border-blue-900/50 dark:bg-blue-950/30">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -471,14 +432,6 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
                             </div>
                         )}
                     </div>
-                        <button 
-                            onClick={() => setImportModalOpen(true)}
-                            className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
-                            title={t('categories.importJSON', 'Importera JSON')}
-                            aria-label={t('categories.importJSON', 'Importera JSON')}
-                        >
-                                <Braces size={18} />
-                        </button>
                     </div>
             </div>
 
@@ -609,7 +562,7 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
                         )}
 
                         {/* Completed Items Accordion */}
-                        {completedItems.length > 0 && (
+                        {Boolean(list.settings?.showCompletedItems) && completedItems.length > 0 && (
                             <div className="mt-8 pt-4 border-t border-gray-100 dark:border-gray-800">
                                 <div className="flex items-center justify-between mb-4">
                                     <button
@@ -658,7 +611,7 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
 
 
             {/* Floating Persistent Bottom Bar */}
-            {!importModalOpen && document.body && !isMoreOpen && !isEditingItem && createPortal(
+            {document.body && !isMoreOpen && !isEditingItem && createPortal(
                 <div className="fixed bottom-[50px] left-0 right-0 md:left-72 bg-gradient-to-t from-white via-white/95 to-white/0 dark:from-gray-900 dark:via-gray-900/95 dark:to-gray-900/0 pt-10 pb-6 px-4 z-[99] transition-all duration-300 pointer-events-none">
                     <div className="max-w-4xl mx-auto pointer-events-auto">
                             <div className="relative group">

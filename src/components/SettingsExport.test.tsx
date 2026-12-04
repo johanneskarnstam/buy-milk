@@ -325,4 +325,47 @@ describe('SettingsView Export & Import Functionality', () => {
         expect(mockUpdateListItems).toHaveBeenCalledWith('1', []);
         expect(mockShowToast).toHaveBeenCalledWith('common.cleared', 'success');
     });
+
+    it('defaults showCompletedItems switch to false and updates list settings when toggled', () => {
+        const mockUpdateListSettings = vi.fn();
+        vi.mocked(useApp).mockReturnValue({
+            lists: [
+                {
+                    id: '1',
+                    items: [],
+                    settings: { defaultSort: 'manual', threeStageMode: false },
+                }
+            ],
+            defaultListId: '1',
+            updateListSettings: mockUpdateListSettings,
+            updateListItems: mockUpdateListItems,
+            theme: 'system',
+            setTheme: vi.fn(),
+            itemHistory: [],
+            updateHistoryItem: vi.fn(),
+            deleteFromHistory: vi.fn(),
+            clearAllHistory: vi.fn(),
+        } as unknown as ReturnType<typeof useApp>);
+
+        render(<SettingsView />);
+
+        const toggle = screen.getByRole('switch', { name: 'lists.settings.showCompletedItems' });
+        expect(toggle).toHaveAttribute('aria-checked', 'false');
+
+        fireEvent.click(toggle);
+        expect(mockUpdateListSettings).toHaveBeenCalledWith('1', expect.objectContaining({
+            defaultSort: 'manual',
+            threeStageMode: false,
+            showCompletedItems: true,
+        }));
+    });
+
+    it('opens ImportItemsModal from Data Management settings', () => {
+        render(<SettingsView />);
+
+        const trigger = screen.getByText('settings.importItemsTitle');
+        fireEvent.click(trigger);
+
+        expect(screen.getByText('importItems.title')).toBeInTheDocument();
+    });
 });

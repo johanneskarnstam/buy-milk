@@ -162,10 +162,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onMoreOpen, onNavigate, st
 
     const primaryTabs = [
         {
-            path: '/shopping',
+            path: '/',
             icon: ShoppingCart,
             label: t('nav.shopping', 'Inköp'),
-            exact: false,
+            exact: true,
             testId: 'nav-shopping',
         },
         {

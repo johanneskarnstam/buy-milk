@@ -27,7 +27,7 @@ export const Layout: React.FC = () => {
     const [isMoreOpen, setIsMoreOpen] = useState(false);
     const [isShoppingListViewOpen, setIsShoppingListViewOpen] = useState(false);
 
-    const isShoppingPage = location.pathname === '/shopping';
+    const isShoppingPage = location.pathname === '/' || location.pathname === '/shopping';
 
     // Close shopping list overlay if navigating away from shopping page
     useEffect(() => {
@@ -70,7 +70,7 @@ export const Layout: React.FC = () => {
 
                 {/* Mobile Header */}
                 <header className="md:hidden sticky top-0 z-10 glass p-3 flex items-center justify-between border-b border-gray-200/60 dark:border-gray-800/60">
-                    <Link to="/shopping" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
+                    <Link to="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
                         <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Buy milk logo" className="w-9 h-9 rounded-xl shadow-sm" />
                         <h1 className="text-2xl font-bold text-[#2c6de3]">{t('app.title', 'Buy milk')}</h1>
                     </Link>

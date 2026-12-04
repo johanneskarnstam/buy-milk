@@ -73,6 +73,7 @@ export interface ListSettings {
   calendarEndTime?: string;
   pinned?: boolean; // Kept for interface compatibility but logic disabled
   predictionsEnabled?: boolean;
+  showCompletedItems?: boolean;
 }
 
 export interface List {

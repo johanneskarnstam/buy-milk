@@ -129,6 +129,8 @@
     "settings": {
       "title": "Listinställningar",
       "sort": "Sortering",
+      "showCompletedItems": "Visa handlade varor",
+      "showCompletedItemsDesc": "Visa avbockade varor i en hopfällbar lista längst ner",
       "calendar": {
         "title": "Lägg till i kalender",
         "eventTitle": "Händelsetitel",
@@ -254,6 +256,8 @@
     "dataManagementSubtitle": "Importera eller exportera säkerhetskopior",
     "importTitle": "Importera lista",
     "importDesc": "Lägg till varor från JSON-fil",
+    "importItemsTitle": "Importera varor (JSON / Recept)",
+    "importItemsDesc": "Klistra in JSON, ladda upp fil eller hämta från recepttext",
     "jsonFormat": "Förväntat JSON-format:",
     "jsonPlaceholder": "Klistra in JSON här...",
     "selectFile": "Välj JSON-fil",

@@ -129,6 +129,8 @@
     "settings": {
       "title": "List Settings",
       "sort": "Sort Order",
+      "showCompletedItems": "Show completed items",
+      "showCompletedItemsDesc": "Show checked-off items in a collapsible section at the bottom",
       "calendar": {
         "title": "Add to Calendar",
         "eventTitle": "Event Title",
@@ -253,6 +255,8 @@
     "dataManagementSubtitle": "Import or export backups",
     "importTitle": "Import List",
     "importDesc": "Add items from JSON file",
+    "importItemsTitle": "Import items (JSON / Recipe)",
+    "importItemsDesc": "Paste JSON, upload a file, or extract from recipe text",
     "jsonFormat": "Expected JSON Format:",
     "jsonPlaceholder": "Paste JSON here...",
     "selectFile": "Select JSON File",

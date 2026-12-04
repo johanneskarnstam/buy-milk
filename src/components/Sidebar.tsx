@@ -26,7 +26,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavClick }) => {
     const latestCommit = commits[0];
 
     const navItems = [
-        { path: '/shopping', icon: ShoppingCart, label: t('nav.shopping', 'Inköp') },
+        { path: '/', icon: ShoppingCart, label: t('nav.shopping', 'Inköp') },
         { path: '/todos', icon: SquareCheck, label: t('nav.todos') },
         { path: '/meals', icon: Utensils, label: t('nav.meals', 'Måltider') },
         { path: '/mealplan', icon: UtensilsCrossed, label: t('nav.mealplan', 'Måltidsplan') },
@@ -49,7 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavClick }) => {
         <div className="flex min-h-screen h-full flex-col glass border-r-0">
             {/* Logo Area */}
             <div className="p-6 hidden md:block">
-                <Link to="/shopping" onClick={onNavClick} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                <Link to="/" onClick={onNavClick} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Buy milk logo" className="w-20 h-20 rounded-2xl shadow-sm" />
                     <h1 className="text-3xl font-bold text-[#2c6de3]">
                         {t('app.title', 'Buy milk')}
@@ -63,6 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavClick }) => {
                     <NavLink
                         key={item.path}
                         to={item.path}
+                        end={item.path === '/'}
                         onClick={onNavClick}
                         className={({ isActive }) => `
                             flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group

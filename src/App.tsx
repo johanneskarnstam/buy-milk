@@ -27,11 +27,11 @@ const router = createHashRouter([
         children: [
             {
                 path: "/",
-                element: <Navigate to="/shopping" replace />,
+                element: <GroceryListView />,
             },
             {
                 path: "/shopping",
-                element: <GroceryListView />,
+                element: <Navigate to="/" replace />,
             },
             {
                 path: "/todos",

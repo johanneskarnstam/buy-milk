@@ -2,16 +2,17 @@ import React from 'react';
 import {
     LogOut, SortAsc, Calendar, ChevronDown, Settings, Eye, EyeOff,
     Globe, Sliders, Database, Trash2, Edit3, X, History, User,
-    Download, Copy, Check, Zap, Bug, Volume2, VolumeX, Bell
+    Download, Copy, Check, Zap, Bug, Volume2, VolumeX, Bell, Braces, CheckCircle2
 } from 'lucide-react';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
-import type { Item, HistoryItem } from '../types';
+import type { Item, HistoryItem, ListSettings } from '../types';
 import { QuickItemsSettingsModal } from './QuickItemsSettingsModal';
 import { useTranslation } from 'react-i18next';
 import { parseJsonItems, convertToItems } from '../utils/importUtils';
+import { ImportItemsModal } from './ImportItemsModal';
 import { Modal } from './Modal';
 import { AiModelSelector } from './AiModelSelector';
 import {
@@ -75,6 +76,7 @@ export const SettingsView: React.FC = () => {
         theme,
         setTheme,
         itemHistory,
+        addToHistory,
         updateHistoryItem,
         deleteFromHistory,
         clearAllHistory,
@@ -84,6 +86,7 @@ export const SettingsView: React.FC = () => {
     const { showToast } = useToast();
 
     const [importAccordionOpen, setImportAccordionOpen] = React.useState(false);
+    const [importItemsModalOpen, setImportItemsModalOpen] = React.useState(false);
     const [exportAccordionOpen, setExportAccordionOpen] = React.useState(false);
     const [exportFormat, setExportFormat] = React.useState<'simple' | 'objects' | 'wrapped'>('simple');
     const [exportScope, setExportScope] = React.useState<'active' | 'all'>('active');
@@ -100,6 +103,18 @@ export const SettingsView: React.FC = () => {
     const [isRequestingTimerNotifications, setIsRequestingTimerNotifications] = React.useState(false);
     const list = lists.find(l => l.id === defaultListId);
     const sortBy = list?.settings?.defaultSort || 'manual';
+    const showCompletedItems = list?.settings?.showCompletedItems ?? false;
+
+    const buildListSettings = (overrides: Partial<ListSettings>): ListSettings => ({
+        threeStageMode: list?.settings?.threeStageMode ?? false,
+        defaultSort: list?.settings?.defaultSort ?? 'manual',
+        ...(list?.settings?.calendarStartTime !== undefined && { calendarStartTime: list.settings.calendarStartTime }),
+        ...(list?.settings?.calendarEndTime !== undefined && { calendarEndTime: list.settings.calendarEndTime }),
+        ...(list?.settings?.pinned !== undefined && { pinned: list.settings.pinned }),
+        ...(list?.settings?.predictionsEnabled !== undefined && { predictionsEnabled: list.settings.predictionsEnabled }),
+        showCompletedItems,
+        ...overrides,
+    });
 
     const { isSupported, isLocked, requestWakeLock, releaseWakeLock } = useWakeLock();
 
@@ -209,6 +224,36 @@ export const SettingsView: React.FC = () => {
             const msg = typeof error === 'string' ? t(`importItems.${error}`) : (error instanceof Error ? error.message : t('settings.importError'));
             setImportError(msg);
         }
+    };
+
+    const handleImportItems = async (items: (string | { text: string; note?: string; checkIfExistAtHome?: boolean })[]) => {
+        if (!list) return;
+
+        const normalizedItems = items.map(entry => {
+            if (typeof entry === 'string') {
+                const trimmed = entry.trim();
+                const isCheck = trimmed.startsWith('?');
+                return {
+                    text: isCheck ? trimmed.replace(/^\?+\s*/, '') : trimmed,
+                    checkIfExistAtHome: isCheck ? true : undefined
+                };
+            }
+            return entry;
+        });
+
+        const newItems = convertToItems(normalizedItems);
+        if (newItems.length > 0) {
+            await updateListItems(list.id, [...newItems, ...list.items]);
+            showToast(t('importItems.successCount', { count: newItems.length }), 'success');
+        }
+
+        const historyPromises = items.map(entry => {
+            const raw = typeof entry === 'string' ? entry : entry.text;
+            const txt = raw.replace(/^\?+\s*/, '').trim();
+            return txt && addToHistory ? addToHistory(txt) : Promise.resolve();
+        });
+
+        Promise.all(historyPromises).catch(err => console.error("Failed to update history:", err));
     };
 
     const handleClearAllItems = async () => {
@@ -331,13 +376,7 @@ export const SettingsView: React.FC = () => {
                                     key={mode}
                                     onClick={() => {
                                         if (list) {
-                                            updateListSettings(list.id, {
-                                                threeStageMode: list.settings?.threeStageMode ?? false,
-                                                defaultSort: mode,
-                                                calendarStartTime: list.settings?.calendarStartTime,
-                                                calendarEndTime: list.settings?.calendarEndTime,
-                                                pinned: list.settings?.pinned
-                                            });
+                                            updateListSettings(list.id, buildListSettings({ defaultSort: mode }));
                                         }
                                     }}
                                     className={`flex flex-col items-center justify-center p-3.5 rounded-2xl border-2 transition-all font-bold ${sortBy === mode
@@ -348,6 +387,39 @@ export const SettingsView: React.FC = () => {
                                     <span className="text-sm">{t(`lists.sort.${mode}`)}</span>
                                 </button>
                             ))}
+                        </div>
+                    </div>
+
+                    {/* Show Completed Items Toggle */}
+                    <div className="bg-gray-50 dark:bg-gray-900/40 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-700/60">
+                        <div className="p-4 flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-4 min-w-0">
+                                <div className={`p-2.5 rounded-xl transition-colors ${showCompletedItems ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-400'}`}>
+                                    <CheckCircle2 size={20} />
+                                </div>
+                                <div className="text-left flex-1 min-w-0">
+                                    <div className="font-bold text-sm text-gray-900 dark:text-white truncate">
+                                        {t('lists.settings.showCompletedItems', 'Visa handlade varor')}
+                                    </div>
+                                    <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                        {t('lists.settings.showCompletedItemsDesc', 'Visa avbockade varor i en hopfällbar lista längst ner')}
+                                    </div>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={showCompletedItems}
+                                aria-label={t('lists.settings.showCompletedItems', 'Visa handlade varor')}
+                                onClick={() => {
+                                    if (list) {
+                                        updateListSettings(list.id, buildListSettings({ showCompletedItems: !showCompletedItems }));
+                                    }
+                                }}
+                                className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex-shrink-0 cursor-pointer ${showCompletedItems ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}`}
+                            >
+                                <span className={`${showCompletedItems ? 'translate-x-6' : 'translate-x-1'} inline-block h-5 w-5 transform rounded-full bg-white transition-transform`} />
+                            </button>
                         </div>
                     </div>
 
@@ -722,6 +794,23 @@ export const SettingsView: React.FC = () => {
 
                     <hr className="border-gray-100 dark:border-gray-700/60" />
 
+                    {/* Import Items Modal Trigger (JSON / Recipe) */}
+                    <button
+                        type="button"
+                        onClick={() => setImportItemsModalOpen(true)}
+                        className="flex items-center justify-between w-full p-4 rounded-2xl bg-gray-50 dark:bg-gray-900/40 hover:bg-gray-100/80 dark:hover:bg-gray-900 transition-all border border-gray-100 dark:border-gray-700/60 group"
+                    >
+                        <div className="flex items-center gap-4">
+                            <div className="p-2.5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl group-hover:scale-110 transition-transform">
+                                <Braces size={20} />
+                            </div>
+                            <div className="text-left">
+                                <div className="font-bold text-sm text-gray-900 dark:text-white">{t('settings.importItemsTitle', 'Importera varor (JSON / Recept)')}</div>
+                                <div className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('settings.importItemsDesc', 'Klistra in JSON, ladda upp fil eller hämta från recepttext')}</div>
+                            </div>
+                        </div>
+                    </button>
+
                     {/* Import Accordion */}
                     <div className="space-y-2">
                         <button
@@ -930,6 +1019,14 @@ export const SettingsView: React.FC = () => {
                 onClose={() => setQuickItemsSettingsModalOpen(false)}
                 currentSettings={quickItemsSettings}
                 onSave={updateQuickItemsSettings}
+            />
+
+            {/* Import Items Modal */}
+            <ImportItemsModal
+                isOpen={importItemsModalOpen}
+                onClose={() => setImportItemsModalOpen(false)}
+                onImport={handleImportItems}
+                existingItemTexts={list?.items.map(i => i.text.toLowerCase()) || []}
             />
 
         </div>

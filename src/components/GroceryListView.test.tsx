@@ -309,3 +309,97 @@ describe('GroceryListView Meal Banner', () => {
         expect(screen.getByRole('heading', { name: 'Lasagne al Forno' })).toBeInTheDocument();
     });
 });
+
+describe('GroceryListView Settings & Clean Header', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        vi.mocked(useVoiceInput).mockReturnValue({
+            isListening: false,
+            transcript: '',
+            startListening: vi.fn(),
+            stopListening: vi.fn(),
+            resetTranscript: vi.fn(),
+            hasSupport: false,
+        });
+        vi.mocked(useToast).mockReturnValue({
+            showToast: vi.fn(),
+        } as unknown as ReturnType<typeof useToast>);
+    });
+
+    it('does not render the import JSON brackets button in the header', () => {
+        vi.mocked(useApp).mockReturnValue({
+            lists: [{ id: '1', items: [], settings: {}, isPending: false }],
+            defaultListId: '1',
+            updateListItems: vi.fn(),
+            updateListAccess: vi.fn(),
+            loading: false,
+            itemHistory: [],
+            addToHistory: vi.fn(),
+            categories: [],
+            addCategory: vi.fn(),
+            mealPlans: [],
+            meals: [],
+        } as unknown as ReturnType<typeof useApp>);
+
+        render(<MemoryRouter><GroceryListView /></MemoryRouter>);
+        expect(screen.queryByRole('button', { name: /Importera JSON/i })).not.toBeInTheDocument();
+    });
+
+    it('hides completed items section by default when showCompletedItems is unset or false', () => {
+        vi.mocked(useApp).mockReturnValue({
+            lists: [{
+                id: '1',
+                items: [
+                    { id: '1', text: 'Mjölk', completed: false },
+                    { id: '2', text: 'Bröd', completed: true },
+                ],
+                settings: {},
+                isPending: false,
+            }],
+            defaultListId: '1',
+            updateListItems: vi.fn(),
+            updateListAccess: vi.fn(),
+            loading: false,
+            itemHistory: [],
+            addToHistory: vi.fn(),
+            categories: [],
+            addCategory: vi.fn(),
+            mealPlans: [],
+            meals: [],
+        } as unknown as ReturnType<typeof useApp>);
+
+        render(<MemoryRouter><GroceryListView /></MemoryRouter>);
+
+        expect(screen.getByDisplayValue('Mjölk')).toBeInTheDocument();
+        expect(screen.queryByText(/Completed Items/i)).not.toBeInTheDocument();
+        expect(screen.queryByDisplayValue('Bröd')).not.toBeInTheDocument();
+    });
+
+    it('shows completed items section when showCompletedItems is true', () => {
+        vi.mocked(useApp).mockReturnValue({
+            lists: [{
+                id: '1',
+                items: [
+                    { id: '1', text: 'Mjölk', completed: false },
+                    { id: '2', text: 'Bröd', completed: true },
+                ],
+                settings: { showCompletedItems: true },
+                isPending: false,
+            }],
+            defaultListId: '1',
+            updateListItems: vi.fn(),
+            updateListAccess: vi.fn(),
+            loading: false,
+            itemHistory: [],
+            addToHistory: vi.fn(),
+            categories: [],
+            addCategory: vi.fn(),
+            mealPlans: [],
+            meals: [],
+        } as unknown as ReturnType<typeof useApp>);
+
+        render(<MemoryRouter><GroceryListView /></MemoryRouter>);
+
+        expect(screen.getByText(/Completed Items \(1\)/i)).toBeInTheDocument();
+    });
+});

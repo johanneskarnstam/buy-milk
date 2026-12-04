@@ -377,13 +377,22 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
     return (
         <div className="flex flex-col min-h-[calc(100vh-8rem)] relative pb-40 md:pb-32 z-0">
             {showConfetti && <Confetti trigger={true} />}
-            <section className="mb-3 flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 dark:border-blue-900/50 dark:bg-blue-950/30">
-                <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <UtensilsCrossed size={18} className="shrink-0 text-blue-600 dark:text-blue-400" />
+            <section
+                className={`mb-2.5 flex items-center border border-blue-100 bg-blue-50 dark:border-blue-900/50 dark:bg-blue-950/30 ${
+                    nextMealInfo.hasMeal
+                        ? 'gap-3 rounded-xl px-3.5 py-2'
+                        : 'gap-2 rounded-lg px-3 py-1.5'
+                }`}
+            >
+                <div className={`flex min-w-0 flex-1 items-center ${nextMealInfo.hasMeal ? 'gap-2.5' : 'gap-2'}`}>
+                    <UtensilsCrossed
+                        size={nextMealInfo.hasMeal ? 16 : 14}
+                        className="shrink-0 text-blue-600 dark:text-blue-400"
+                    />
                     <div className="min-w-0 flex-1">
                         {nextMealInfo.hasMeal ? (
                             <>
-                                <p className="text-xs font-medium text-blue-700 dark:text-blue-300">
+                                <p className="text-[11px] font-medium leading-tight text-blue-700 dark:text-blue-300">
                                     {nextMealInfo.label}
                                 </p>
                                 <button
@@ -397,7 +406,7 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
                                             }
                                         );
                                     }}
-                                    className="block max-w-full truncate text-left text-base font-semibold text-blue-900 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-blue-100 dark:focus:ring-blue-300"
+                                    className="block max-w-full truncate text-left text-sm font-semibold text-blue-900 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-blue-100 dark:focus:ring-blue-300"
                                 >
                                     {nextMealInfo.title}
                                 </button>
@@ -406,7 +415,7 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
                             <button
                                 type="button"
                                 onClick={() => navigate('/mealplan')}
-                                className="block max-w-full truncate text-left text-sm font-semibold text-blue-900 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-blue-100 dark:focus:ring-blue-300"
+                                className="block max-w-full truncate text-left text-xs font-medium text-blue-800 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-blue-200 dark:focus:ring-blue-300"
                             >
                                 {t('dashboard.noMealsPlannedPrompt', 'Ingen mat planerad, planera nu?')}
                             </button>
@@ -417,9 +426,11 @@ export const GroceryListView: React.FC = React.memo(function GroceryListView() {
                     type="button"
                     onClick={() => navigate('/mealplan')}
                     aria-label={t('nav.mealplan', 'Matsedel')}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-lg text-blue-700 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-blue-300 dark:hover:bg-blue-900/40 dark:focus:ring-blue-300"
+                    className={`flex shrink-0 items-center justify-center rounded-lg text-blue-700 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:text-blue-300 dark:hover:bg-blue-900/40 dark:focus:ring-blue-300 ${
+                        nextMealInfo.hasMeal ? 'size-8' : 'size-7'
+                    }`}
                 >
-                    <ArrowRight size={18} />
+                    <ArrowRight size={nextMealInfo.hasMeal ? 16 : 14} />
                 </button>
             </section>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
